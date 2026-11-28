@@ -1,0 +1,27 @@
+<div class="modal-overlay" (click)="cerrar.emit()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+        <h3>Iniciar sesión</h3>
+
+        <div class="campo">
+            <label for="login">Usuario</label>
+            <input id="login" type="text" [(ngModel)]="login" name="login">
+        </div>
+
+        <div class="campo">
+            <label for="passwd">Contraseña</label>
+            <input id="passwd" type="password" [(ngModel)]="passwd" name="passwd"
+                   (keyup.enter)="onAceptar()">
+        </div>
+
+        @if (error()) {
+            <p class="mensaje-error">{{ error() }}</p>
+        }
+
+        <div class="botones-modal">
+            <button class="btn-secundario" (click)="cerrar.emit()">Cancelar</button>
+            <button class="btn-primario" (click)="onAceptar()" [disabled]="cargando()">
+                {{ cargando() ? 'Verificando...' : 'Aceptar' }}
+            </button>
+        </div>
+    </div>
+</div>

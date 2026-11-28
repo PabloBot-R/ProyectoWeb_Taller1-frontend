@@ -1,0 +1,83 @@
+<fieldset class="recuadro">
+    <legend>{{ cfg.titulo }}</legend>
+
+    @if (aviso(); as a) {
+        <div class="aviso" [class.error]="a.tipo === 'error'">{{ a.texto }}</div>
+    }
+
+    @if (!conectado()) {
+        <p class="sin-sesion">Conéctate para gestionar esta información.</p>
+    } @else {
+
+        <div class="barra-filtros">
+            <div class="filtro filtro-texto">
+                <label for="filtro-texto">Filtro</label>
+                <input id="filtro-texto" #txt type="text" [value]="texto()"
+                       [placeholder]="cfg.placeholderFiltro"
+                       (keyup.enter)="onBuscar(txt.value)">
+            </div>
+
+            <div class="filtro radios">
+                <label><input type="radio" name="estado" [checked]="estado() === 'activos'" (change)="onEstado('activos')"> Activos</label>
+                <label><input type="radio" name="estado" [checked]="estado() === 'bajas'" (change)="onEstado('bajas')"> Bajas</label>
+                <label><input type="radio" name="estado" [checked]="estado() === 'todos'" (change)="onEstado('todos')"> Todos</label>
+            </div>
+
+            <button class="btn-nuevo" (click)="nuevo()">＋ {{ cfg.etiquetaBotonNuevo }}</button>
+        </div>
+
+        <div class="tabla-wrapper">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        <th class="col-nombre">{{ cfg.columnaNombre }}</th>
+                        <th>Estado</th>
+                        <th>M</th>
+                        <th>B</th>
+                        <th>H</th>
+                        @if (cfg.conVer) {
+                            <th>V</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (f of filas(); track f.id) {
+                        <tr [class.baja]="f.estado === 0">
+                            <td class="col-nombre">{{ f[cfg.campoNombre] }}</td>
+                            <td class="centro" [title]="f.estado === 1 ? 'Activo' : 'Baja'">{{ f.estado === 1 ? '👍' : '👎' }}</td>
+                            <td class="centro"><button class="icono" title="Modificar" [disabled]="f.estado !== 1" (click)="modificar(f)">✏️</button></td>
+                            <td class="centro"><button class="icono" title="Eliminar (baja)" [disabled]="f.estado !== 1" (click)="eliminar(f)">🗑️</button></td>
+                            <td class="centro"><button class="icono" title="Habilitar" [disabled]="f.estado !== 0" (click)="habilitar(f)">♻️</button></td>
+                            @if (cfg.conVer) {
+                                <td class="centro"><button class="icono" title="Ver / Imprimir" (click)="ver(f)">🖨️</button></td>
+                            }
+                        </tr>
+                    } @empty {
+                        <tr><td [attr.colspan]="cfg.conVer ? 6 : 5" class="vacio">{{ cargando() ? 'Cargando...' : 'No hay registros' }}</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="paginador">
+            <span class="total">{{ totalElementos() }} registro(s)</span>
+            @if (totalPaginas() > 1) {
+                <button (click)="irPagina(0)" [disabled]="pagina() === 0">«</button>
+                <button (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 0">‹</button>
+                @for (n of paginasVisibles(); track n) {
+                    <button [class.activa]="n === pagina()" (click)="irPagina(n)">{{ n + 1 }}</button>
+                }
+                <button (click)="irPagina(pagina() + 1)" [disabled]="pagina() + 1 >= totalPaginas()">›</button>
+                <button (click)="irPagina(totalPaginas() - 1)" [disabled]="pagina() + 1 >= totalPaginas()">»</button>
+            }
+        </div>
+    }
+</fieldset>
+
+@if (modal(); as m) {
+    <app-catalogo-form
+        [config]="cfg"
+        [fila]="m.fila"
+        (cerrar)="modal.set(null)"
+        (guardado)="onGuardado($event)" />
+}

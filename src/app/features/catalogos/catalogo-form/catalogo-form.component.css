@@ -1,0 +1,32 @@
+.overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2000; padding: 10px;
+}
+.modal {
+    background: white; border-radius: 8px; padding: 20px;
+    width: 420px; max-width: 100%; max-height: 92vh; overflow-y: auto;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    font-family: Arial, Helvetica, sans-serif; color: black;
+}
+.titulo { margin: 0 0 14px; font-size: 17px; padding-bottom: 6px; border-bottom: 2px solid #1879e1; }
+
+.campo { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 13px; }
+.campo > label { font-weight: bold; }
+.campo input[type="text"] {
+    padding: 7px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px;
+    width: 100%; box-sizing: border-box;
+}
+.campo input.invalido { border-color: #d9363e; }
+.radios { display: flex; gap: 16px; padding-top: 2px; }
+.opcion { font-weight: normal !important; display: flex; align-items: center; gap: 6px; }
+.err { color: #d9363e; font-size: 12px; }
+
+.error-caja {
+    background: #fde8e8; border: 1px solid #d9363e; color: #a31d24;
+    padding: 8px 12px; border-radius: 4px; font-size: 13px; margin-bottom: 10px;
+}
+.botones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.btn-pri { background: #1879e1; color: white; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+.btn-sec { background: #eee; color: black; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+.btn-pri:disabled, .btn-sec:disabled { opacity: 0.6; cursor: default; }

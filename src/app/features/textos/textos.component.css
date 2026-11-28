@@ -1,0 +1,4 @@
+.lista-autores {
+  max-height: 150px;
+  overflow: auto;
+}

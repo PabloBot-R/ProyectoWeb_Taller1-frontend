@@ -1,0 +1,60 @@
+<div class="overlay">
+    <div class="modal" role="dialog" aria-modal="true">
+        <h3 class="titulo">{{ fila() ? config().tituloModificar : config().tituloNuevo }}</h3>
+
+        <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+
+            @for (c of config().campos; track c.clave) {
+                <div class="campo">
+                    @switch (c.tipo) {
+                        @case ('texto') {
+                            <label [attr.for]="'campo-' + c.clave">{{ c.etiqueta }}</label>
+                            <input [id]="'campo-' + c.clave" type="text" [formControlName]="c.clave"
+                                   [attr.maxlength]="c.maxLength ?? null" [class.invalido]="invalido(c.clave)">
+                            @if (invalido(c.clave)) {
+                                <small class="err">Este campo es obligatorio</small>
+                            }
+                        }
+
+                        @case ('numero') {
+                            <label [attr.for]="'campo-' + c.clave">{{ c.etiqueta }}</label>
+                            <input [id]="'campo-' + c.clave" type="number" [formControlName]="c.clave"
+                                   [class.invalido]="invalido(c.clave)">
+                            @if (invalido(c.clave)) {
+                                <small class="err">Este campo es obligatorio</small>
+                            }
+                        }
+
+                        
+                        @case ('radio') {
+                            <label>{{ c.etiqueta }}</label>
+                            <div class="radios">
+                                @for (o of c.opciones; track o.valor) {
+                                    <label class="opcion">
+                                        <input type="radio" [formControlName]="c.clave" [value]="o.valor"> {{ o.etiqueta }}
+                                    </label>
+                                }
+                            </div>
+                        }
+                        @case ('check') {
+                            <label class="opcion">
+                                <input type="checkbox" [formControlName]="c.clave"> {{ c.etiqueta }}
+                            </label>
+                        }
+                    }
+                </div>
+            }
+
+            @if (error()) {
+                <div class="error-caja">{{ error() }}</div>
+            }
+
+            <div class="botones">
+                <button type="button" class="btn-sec" (click)="cerrar.emit()" [disabled]="guardando()">Cancelar</button>
+                <button type="submit" class="btn-pri" [disabled]="guardando()">
+                    {{ guardando() ? 'Guardando...' : (fila() ? 'Modificar' : 'Guardar') }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

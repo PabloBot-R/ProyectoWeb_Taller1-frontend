@@ -1,0 +1,53 @@
+<div class="biblio">
+  <h1>{{ titulo }}</h1>
+  @if(aviso()){<p [class.error]="error()" role="status">{{aviso()}}</p>}
+  <div class="filtros">
+    <label>Desde <input type="date" [(ngModel)]="desde"></label>
+    <label>Hasta <input type="date" [(ngModel)]="hasta"></label>
+    <input [(ngModel)]="texto" placeholder="Nombre, apellidos o CI" (keyup.enter)="filtrar()">
+    @if(modo==='devoluciones'){<input [(ngModel)]="inventario" placeholder="N.º inventario" (keyup.enter)="filtrar()">}
+    <select [(ngModel)]="estado" (ngModelChange)="filtrar()">
+      <option [ngValue]="1">{{modo==='devoluciones'?'Prestados':'Activos'}}</option>
+      <option [ngValue]="0">{{modo==='devoluciones'?'Devueltos':'Bajas'}}</option>
+      @if(modo!=='devoluciones'){<option [ngValue]="-1">Todos</option>}
+    </select>
+    <button (click)="filtrar()">Buscar</button>
+    @if(modo==='prestamos'){<button (click)="nuevo()">+ Nuevo préstamo</button>}
+  </div>
+  <div class="paneles">
+    <section class="tabla"><table><thead><tr><th>Código</th><th>Persona / CI</th><th>Fecha</th>@if(modo!=='anular-devoluciones'){<th>Inicio / Fin</th>}<th>Estado</th><th>Acciones</th></tr></thead><tbody>
+      @for(f of filas();track f[clave]){
+        <tr [class.seleccionada]="seleccionado()?.[clave]===f[clave]">
+          <td>#{{f[clave]}} @if(modo==='anular-devoluciones'){<small>Préstamo #{{f['codp']}}</small>}</td><td>{{f['persona']}}<br><small>{{f['ci']}}</small></td><td>{{f['fecha']}}</td>
+          @if(modo!=='anular-devoluciones'){<td>{{f['fini']}}<br>{{f['ffin']}}</td>}
+          <td>{{f['estado']===1?'Activo':'Anulado'}}</td><td class="botones"><button (click)="seleccionar(f)">Detalle</button>
+          @if(modo!=='devoluciones'){<button [disabled]="f['estado']!==1||ocupado()" (click)="anular(f)">Anular</button>}
+          @if(modo==='prestamos'){<button (click)="imprimir(f)">Comprobante</button>}
+          </td>
+        </tr>
+      } @empty {<tr><td colspan="6">Sin registros</td></tr>}
+    </tbody></table></section>
+    <section class="detalle"><h2>Detalle @if(seleccionado();as s){ #{{s[clave]}} }</h2>
+      @if(seleccionado();as s){<table><thead><tr><th>Inventario</th><th>Título</th><th>Estado</th>@if(modo==='devoluciones'&&estado===1){<th>Devolver</th>}</tr></thead><tbody>
+        @for(d of detalle();track d['codinv']){<tr><td>#{{d['codinv']}}</td><td>{{d['titulo']}}</td><td>{{s['estado']===0?'Anulado':modo==='anular-devoluciones'?'Devuelto':d['estado']===1?'Prestado':'Devuelto'}}</td>
+          @if(modo==='devoluciones'&&estado===1){<td><input type="checkbox" [disabled]="d['estado']!==1||ocupado()" [checked]="marcados().includes(d['codinv'])" (change)="cambiarMarca(d['codinv'],$any($event.target).checked)"></td>}
+        </tr>} @empty {<tr><td colspan="4">Sin detalle</td></tr>}
+      </tbody></table>
+      @if(modo==='devoluciones'&&estado===1){<button [disabled]="!marcados().length||ocupado()" (click)="devolver()">Guardar devolución ({{marcados().length}})</button>}
+      } @else {<p>Seleccione un registro para ver los ejemplares.</p>}
+    </section>
+  </div>
+  <div class="paginador"><span>Total: {{total()}}</span><button [disabled]="pagina===0" (click)="pagina=pagina-1;cargar()">Anterior</button><span>Página {{pagina+1}} de {{paginas()||1}}</span><button [disabled]="pagina+1>=paginas()" (click)="pagina=pagina+1;cargar()">Siguiente</button></div>
+  @if(modal()){
+    <div class="velo"><section class="dialogo prestamo-dialogo" role="dialog" aria-modal="true"><h2>Registrar nuevo préstamo</h2>
+      <div class="filtros"><label>Fecha <input type="date" [(ngModel)]="fecha"></label><label>Inicio <input type="date" [(ngModel)]="fini"></label><label>Fin <input type="date" [(ngModel)]="ffin"></label><label>Tipo <select [(ngModel)]="tipopres"><option [ngValue]="1">Domicilio</option><option [ngValue]="2">Sala</option></select></label></div>
+      <label>Persona</label><div class="filtros"><input [(ngModel)]="filtroPersona" placeholder="Buscar nombre o CI" (keyup.enter)="buscarPersonas()"><button (click)="buscarPersonas()">Buscar persona</button></div>
+      <select [(ngModel)]="ci"><option [ngValue]="null">-- Seleccione persona --</option>@for(p of personas();track p['ci']){<option [ngValue]="p['ci']">{{p['persona']}} ({{p['ci']}})</option>}</select>
+      <label>Ejemplares libres</label><div class="filtros"><input [(ngModel)]="filtroEjemplar" placeholder="Título o inventario" (keyup.enter)="buscarEjemplares()"><button (click)="buscarEjemplares()">Buscar ejemplar</button></div>
+      <div class="filtros"><select [(ngModel)]="codinv"><option [ngValue]="null">-- Seleccione ejemplar --</option>@for(e of disponibles();track e['codinv']){<option [ngValue]="e['codinv']" [disabled]="yaElegido(e['codinv'])">#{{e['codinv']}} — {{e['titulo']}}</option>}</select><button [disabled]="!codinv" (click)="agregar()">+ Añadir</button></div>
+      <table><thead><tr><th>Inventario</th><th>Título</th><th></th></tr></thead><tbody>@for(e of elegidos();track e['codinv']){<tr><td>#{{e['codinv']}}</td><td>{{e['titulo']}}</td><td><button (click)="quitar(e['codinv'])">Quitar</button></td></tr>}@empty{<tr><td colspan="3">Añada al menos un ejemplar.</td></tr>}</tbody></table>
+      @if(errorModal()){<p class="error" role="alert">{{errorModal()}}</p>}
+      <div class="acciones"><button [disabled]="ocupado()" (click)="modal.set(false)">Cancelar</button><button [disabled]="ocupado()" (click)="guardar()">Guardar préstamo</button></div>
+    </section></div>
+  }
+</div>

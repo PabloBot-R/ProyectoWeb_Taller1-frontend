@@ -1,0 +1,140 @@
+<div class="app-container">
+  <button class="btn-hamburguesa" (click)="toggleSidebar()" aria-label="Abrir menú">
+    ☰
+  </button>
+
+  @if (sidebarAbierto) {
+    <div class="overlay-movil" (click)="toggleSidebar()"></div>
+  }
+
+  <aside class="sidebar" [class.abierto]="sidebarAbierto">
+    <div class="caja-logo">
+      <img src="Logo para biblioteca.png" alt="Logo Biblioteca" />
+      <span class="titulo-pag">Gestión de Bibliotecas</span>
+    </div>
+
+    <nav class="menu-nav">
+      <div class="grupo-menu"><div class="titulo-menu">Biblioteca digital</div><ul><li><a routerLink="/buscar" routerLinkActive="active" (click)="cerrarSidebarMovil()">Buscar documentos</a></li></ul></div>
+      @for (menu of menus(); track menu.codm) {
+        <div class="grupo-menu">
+          <div class="titulo-menu">{{ menu.nombre }}</div>
+          <ul>
+            @for (p of menu.procesos; track p.codp) {
+              <li>
+                <a
+                  [routerLink]="p.enlace"
+                  routerLinkActive="active"
+                  (click)="cerrarSidebarMovil()"
+                  >{{ p.nombre }}</a
+                >
+              </li>
+            }
+          </ul>
+        </div>
+      } @empty {
+        <p class="sin-menu">Conéctate para ver el menú</p>
+      }
+    </nav>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="fecha-saludo">
+  <span class="fecha-txt">
+    {{ fechaLiteral() }}
+
+    @if (usuarioConectado()?.telefono) {- {{ usuarioConectado()?.telefono }} }
+  </span>
+</div>
+
+      <div class="controles-usuario">
+        <select
+          class="roles-select"
+          (change)="onRolChange($event)"
+          [disabled]="roles().length === 0"
+        >
+          @if (roles().length === 0) {
+            <option>Roles</option>
+          }
+          @for (rol of roles(); track rol.codr) {
+            <option [value]="rol.codr" [selected]="rol.codr === rolSeleccionado()">
+              {{ rol.nombre }}
+            </option>
+          }
+        </select>
+
+        <div class="icono-usuario-wrapper">
+          <button
+            class="icono-usuario"
+            (click)="togglePanelUsuario()"
+            aria-label="Cuenta"
+          >
+            <img [src]="fotoUrl(perfil()?.foto)" alt="foto usuario" />
+          </button>
+
+          @if (panelUsuarioAbierto) {
+            <div class="panel-usuario">
+              <div class="panel-usuario-cuerpo">
+                <div class="foto-con-cambio">
+                  <img [src]="fotoUrl(perfil()?.foto)" alt="foto usuario" />
+                  <button
+                    [disabled]="!usuarioConectado()"
+                    class="btn-cambiar-foto"
+                    (click)="onCambiarFoto()"
+                  >
+                    Cambiar foto
+                  </button>
+                </div>
+
+                <div class="nombre-usuario-panel">
+                  {{ perfil()?.nombreCompleto || usuarioConectado()?.user || "Invitado" }}
+                  @if (usuarioConectado(); as u) {
+                    <div class="datos-sesion">{{ u.username }} CI {{ u.cedula }}</div>
+                  }
+                </div>
+              </div>
+
+              @if (usuarioConectado()) {
+                <button class="btn-conectarse" (click)="onDesconectar()">
+                  Desconectarse
+                </button>
+              } @else {
+                <button class="btn-conectarse" (click)="abrirModalLogin()">
+                  Conectarse
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="area-contenido">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+@if (panelUsuarioAbierto) {
+  <div class="overlay-transparente" (click)="panelUsuarioAbierto = false"></div>
+}
+
+@if (mostrarModalLogin) {
+  <app-login-modal
+    (cerrar)="mostrarModalLogin = false"
+    (loginExitoso)="onLoginExitoso()"
+  >
+  </app-login-modal>
+}
+
+<p role="alert">{{ errorSesion }}</p>
+
+@if (mostrarFoto && usuarioConectado()) {
+  <app-foto-modal
+    [actual]="fotoUrl(perfil()?.foto)"
+    (cerrar)="mostrarFoto = false"
+    (guardado)="mostrarFoto = false; cargarPerfil()"
+  />
+}
+
+<app-confirm-dialog />

@@ -1,0 +1,14 @@
+@if (confirm.abierto(); as datos) {
+            <div class="overlay" (click)="confirm.responder(false)">
+                <div class="caja" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+                    <p class="pregunta">{{ datos.mensaje }}</p>
+                    @if (datos.detalle) {
+                        <p class="detalle">{{ datos.detalle }}</p>
+                    }
+                    <div class="botones">
+                        <button class="btn-sec" (click)="confirm.responder(false)">Cancelar</button>
+                        <button class="btn-pri" (click)="confirm.responder(true)">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        }

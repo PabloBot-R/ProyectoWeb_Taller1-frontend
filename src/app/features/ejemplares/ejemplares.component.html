@@ -1,0 +1,94 @@
+<div class="biblio">
+    <h1>Gestión de Ejemplares</h1>
+
+    @if (aviso()) {
+      <p [class.error]="esError()">{{ aviso() }}</p>
+    }
+
+    <div class="filtros">
+      <input
+        type="text"
+        [(ngModel)]="texto"
+        placeholder="Código inventario o título (ENTER)"
+        (keyup.enter)="pagina.set(0); cargar()"
+      />
+      <label><input type="radio" name="estEj" [checked]="estado() === 1" (change)="cambiarEstado(1)" /> Activos</label>
+      <label><input type="radio" name="estEj" [checked]="estado() === 0" (change)="cambiarEstado(0)" /> Bajas</label>
+      <label><input type="radio" name="estEj" [checked]="estado() === -1" (change)="cambiarEstado(-1)" /> Todos</label>
+      <button type="button" (click)="abrirNuevo()">+ Registrar Ejemplares</button>
+    </div>
+
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th>Cód. Inv.</th>
+            <th>Texto</th>
+            <th>Disponibilidad</th>
+            <th>Estado</th>
+            <th>Resp. Alta / Baja</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ej of filas(); track ej['codinv']) {
+            <tr>
+              <td><strong>#{{ ej['codinv'] }}</strong></td>
+              <td>{{ ej['titulo'] }}</td>
+              <td>{{ ej['disponible'] === 1 ? '✅ Disponible' : '📕 Prestado' }}</td>
+              <td>{{ ej['estado'] === 1 ? 'Activo' : 'Baja' }}</td>
+              <td>
+                Alta: {{ ej['per_resp'] }}
+                @if (ej['per_anula']) { <br /><small>Baja: {{ ej['per_anula'] }}</small> }
+              </td>
+              <td>
+                <button type="button" [disabled]="ej['estado'] !== 1" (click)="abrirEditar(ej)" title="Modificar inventario">✏️</button>
+                <button type="button" [disabled]="ej['estado'] !== 1 || ej['disponible'] !== 1" (click)="darBaja(ej)" title="Baja">🗑️</button>
+                <button type="button" [disabled]="ej['estado'] !== 0" (click)="habilitar(ej)" title="Habilitar">♻️</button>
+                <button type="button" (click)="imprimir(ej)" title="Ver / Imprimir">🖨️</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6">No hay ejemplares registrados</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginador">
+      <span>Total: {{ totalElementos() }}</span>
+      @if (totalPaginas() > 1) {
+        <button type="button" [disabled]="pagina() === 0" (click)="irPagina(pagina() - 1)">Anterior</button>
+        <span>Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+        <button type="button" [disabled]="pagina() + 1 >= totalPaginas()" (click)="irPagina(pagina() + 1)">Siguiente</button>
+      }
+    </div>
+
+    @if (modalAbierto()) {
+      <div class="velo">
+        <section class="dialogo" role="dialog" aria-modal="true">
+          <h2>{{ editando === null ? 'Registrar ejemplar' : 'Modificar inventario #' + editando }}</h2>
+          <label>
+            Texto *:
+            <select [(ngModel)]="formCodt" [disabled]="editando !== null">
+              <option [ngValue]="null">-- Seleccione texto --</option>
+              @for (t of textosActivos(); track t['codt']) {
+                <option [ngValue]="t['codt']">{{ t['titulo'] }} ({{ t['editorial'] }})</option>
+              }
+            </select>
+          </label>
+          <label>
+            Número de inventario *:
+            <input type="number" min="1" max="2147483647" step="1" [(ngModel)]="formCodinv" />
+          </label>
+          @if (errorModal()) {
+            <p class="error">{{ errorModal() }}</p>
+          }
+          <div class="acciones">
+            <button type="button" (click)="modalAbierto.set(false)" [disabled]="guardando()">Cancelar</button>
+            <button type="button" (click)="guardar()" [disabled]="guardando()">Registrar</button>
+          </div>
+        </section>
+      </div>
+    }
+  </div>

@@ -1,0 +1,20 @@
+<div class="biblio">
+    <div class="velo">
+      <section
+        class="dialogo"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Cambiar foto"
+      >
+        <h2>Cambiar foto</h2>
+        <img [src]="vista() || actual()" alt="Vista previa" width="150" />
+        <p>JPG o PNG. Maximo 2 MB.</p>
+        <input type="file" accept="image/jpeg, image/png" (change)="elegir($event)" />
+        <p class="error" role="alert">{{ error() }}</p>
+        <button type="button" (click)="cerrar.emit()" [disabled]="ocupado()">Cancelar</button>
+        <button type="button" (click)="guardar()" [disabled]="!archivo || ocupado()">
+          Guardar foto
+        </button>
+      </section>
+    </div>
+  </div>

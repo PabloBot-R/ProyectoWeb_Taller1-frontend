@@ -1,0 +1,83 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 10px;
+}
+.modal {
+  background: white;
+  border-radius: 8px;
+  padding: 22px;
+  width: 400px;
+  max-width: 100%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  font-family: Arial, Helvetica, sans-serif;
+  color: black;
+}
+.titulo {
+  margin: 0 0 4px;
+  font-size: 17px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #1879e1;
+}
+.subtitulo {
+  font-size: 13px;
+  color: #555;
+  margin: 8px 0 16px;
+}
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.campo label {
+  font-weight: bold;
+}
+.campo input {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.err {
+  color: #d9363e;
+  font-size: 12px;
+}
+.error-caja {
+  background: #fde8e8;
+  border: 1px solid #d9363e;
+  color: #a31d24;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+.btn-pri {
+  background: #1879e1;
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.btn-sec {
+  background: #eee;
+  color: black;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}

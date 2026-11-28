@@ -1,0 +1,105 @@
+<section class="gestion">
+    <h2 class="titulo">Gestión Usuarios</h2>
+
+    @if (aviso(); as a) {
+        <div class="aviso" [class.error]="a.tipo === 'error'">{{ a.texto }}</div>
+    }
+
+    @if (!conectado()) {
+        <p class="sin-sesion">Conéctate para gestionar el personal.</p>
+    } @else {
+
+        <div class="barra-filtros">
+            <div class="filtro filtro-texto">
+                <label for="filtro-texto">Nombre y Apellidos</label>
+                <input id="filtro-texto" #txt type="text" [value]="texto()"
+                       placeholder="Nombre, Ap. Paterno, Ap. Materno (ENTER)"
+                       (keyup.enter)="onBuscar(txt.value)">
+            </div>
+
+            <div class="filtro">
+                <label for="filtro-tipo">Tipo Personal</label>
+                <select id="filtro-tipo" (change)="onTipo($event)">
+                    <option value="" [selected]="tipo() === ''">Todos</option>
+                    <option value="A" [selected]="tipo() === 'A'">Administrativos</option>
+                    <option value="P" [selected]="tipo() === 'P'">Público</option>
+                </select>
+            </div>
+
+            <div class="filtro radios">
+                <label><input type="radio" name="estado" [checked]="estado() === 'activos'" (change)="onEstado('activos')"> Activos</label>
+                <label><input type="radio" name="estado" [checked]="estado() === 'bajas'" (change)="onEstado('bajas')"> Bajas</label>
+                <label><input type="radio" name="estado" [checked]="estado() === 'todos'" (change)="onEstado('todos')"> Todos</label>
+            </div>
+
+            <button class="btn-nuevo" (click)="nuevo()">＋ Nuevo Personal</button>
+        </div>
+
+        <div class="tabla-wrapper">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        <th>Foto</th>
+                        <th class="col-nombre">Apellidos y Nombres</th>
+                        <th>Estado</th>
+                        <th>M</th>
+                        <th>B</th>
+                        <th>H</th>
+                        <th>V</th>
+                        <th>K</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (p of filas(); track p.codper) {
+                        <tr [class.baja]="p.estado === 0">
+                            <td><img class="foto" [src]="fotoUrl(p.foto)" alt="Foto"></td>
+                            <td class="col-nombre">{{ p.apellidosNombres }}</td>
+                            <td class="centro" [title]="p.estado === 1 ? 'Activo' : 'Baja'">{{ p.estado === 1 ? '👍' : '👎' }}</td>
+                            <td class="centro"><button class="icono" title="Modificar" [disabled]="p.estado !== 1" (click)="modificar(p)">✏️</button></td>
+                            <td class="centro"><button class="icono" title="Eliminar (baja)" [disabled]="p.estado !== 1" (click)="eliminar(p)">🗑️</button></td>
+                            <td class="centro"><button class="icono" title="Habilitar" [disabled]="p.estado !== 0" (click)="habilitar(p)">♻️</button></td>
+                            <td class="centro"><button class="icono" title="Ver / Imprimir" (click)="ver(p)">🖨️</button></td>
+                            <td class="centro">
+                                <button class="icono llave" [class.tiene]="p.tieneUsuario" [class.no-tiene]="!p.tieneUsuario"
+                                        [disabled]="p.estado !== 1"
+                                        [title]="p.tieneUsuario ? 'Modificar datos de acceso' : 'Asignar datos de acceso'"
+                                        (click)="acceso(p)">{{ p.tieneUsuario ? '🔒' : '🔒✕' }}</button>
+                            </td>
+                        </tr>
+                    } @empty {
+                        <tr><td colspan="8" class="vacio">{{ cargando() ? 'Cargando...' : 'No hay registros' }}</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="paginador">
+            <span class="total">{{ totalElementos() }} registro(s)</span>
+            @if (totalPaginas() > 1) {
+                <button (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 0">‹ Anterior</button>
+                @for (n of paginasVisibles(); track n) {
+                    <button [class.activa]="n === pagina()" (click)="irPagina(n)">{{ n + 1 }}</button>
+                }
+                <button (click)="irPagina(pagina() + 1)" [disabled]="pagina() + 1 >= totalPaginas()">Siguiente ›</button>
+            }
+        </div>
+    }
+</section>
+
+@if (modalPersona(); as m) {
+  <app-persona-form
+    [codper]="m.codper"
+    (cerrar)="modalPersona.set(null)"
+    (guardado)="onGuardado($event)"
+  />
+}
+
+@if (modalAcceso(); as m) {
+  <app-acceso-modal
+    [codper]="m.codper"
+    [tieneUsuario]="m.tieneUsuario"
+    [nombrePersona]="m.nombre"
+    (cerrar)="modalAcceso.set(null)"
+    (guardado)="modalAcceso.set(null); avisar('ok', $event); cargar()"
+  />
+}

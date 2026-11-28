@@ -1,0 +1,47 @@
+<div class="biblio">
+    <h1>{{ cfg.titulo }}</h1>
+    @if (aviso()) { <p role="status" [class.error]="esError()">{{ aviso() }}</p> }
+    <div class="columnas">
+      <section>
+        <h2>{{ cfg.izquierda }}</h2>
+        <input class="filtro" [(ngModel)]="filtroOrigen" placeholder="Filtrar por nombre (ENTER)" (keyup.enter)="buscarOrigen()" [disabled]="ocupado()" />
+        <table><thead><tr><th>Seleccionar</th><th>Nombre</th><th>Estado</th></tr></thead><tbody>
+          @for (r of origenes(); track r.id) {
+            <tr [class.seleccion]="seleccion()?.id === r.id">
+              <td><input type="radio" name="origen" [attr.aria-label]="'Seleccionar ' + r.nombre" [checked]="seleccion()?.id === r.id" (change)="seleccionar(r)" [disabled]="ocupado()" /></td>
+              <td>{{ r.nombre }}</td><td>{{ r.estado === 1 ? 'Activo' : 'Baja' }}</td>
+            </tr>
+          } @empty { <tr><td colspan="3">No hay registros.</td></tr> }
+        </tbody></table>
+        <div class="paginas">
+          <button [disabled]="ocupado() || pagOrigen() === 0" (click)="moverOrigen(-1)">Anterior</button>
+          <span>{{ totalOrigen() }} registros · Página {{ pagOrigen() + 1 }}</span>
+          <button [disabled]="ocupado() || (pagOrigen() + 1) * 10 >= totalOrigen()" (click)="moverOrigen(1)">Siguiente</button>
+        </div>
+      </section>
+      <section>
+        <h2>{{ cfg.derecha }}</h2>
+        @if (seleccion(); as elegido) {
+          <p>Seleccionado: <strong>{{ elegido.nombre }}</strong></p>
+          <input class="filtro" [(ngModel)]="filtroDestino" placeholder="Filtrar por nombre (ENTER)" (keyup.enter)="buscarDestino()" [disabled]="ocupado()" />
+          <div>
+            <label><input type="radio" name="asignados" [checked]="filtro === 'si'" (change)="filtrar('si')" [disabled]="ocupado()" /> Sí asignados</label>
+            <label><input type="radio" name="asignados" [checked]="filtro === 'no'" (change)="filtrar('no')" [disabled]="ocupado()" /> No asignados</label>
+            <label><input type="radio" name="asignados" [checked]="filtro === 'todos'" (change)="filtrar('todos')" [disabled]="ocupado()" /> Todos</label>
+          </div>
+          <table><thead><tr><th>Asignado</th><th>Nombre</th><th>Estado</th></tr></thead><tbody>
+            @for (r of destinos(); track r.id) {
+              <tr><td><input type="checkbox" [attr.aria-label]="'Asignar ' + r.nombre" [checked]="r.asignado" (change)="cambiar(r, $event)" [disabled]="ocupado() || (!r.asignado && (r.estado !== 1 || elegido.estado !== 1))" /></td>
+                <td>{{ r.nombre }}</td><td>{{ r.estado === 1 ? 'Activo' : 'Baja' }}</td></tr>
+            } @empty { <tr><td colspan="3">No hay resultados con este filtro.</td></tr> }
+          </tbody></table>
+          <div class="paginas">
+            <button [disabled]="ocupado() || pagDestino() === 0" (click)="moverDestino(-1)">Anterior</button>
+            <span>{{ totalDestino() }} registros · Página {{ pagDestino() + 1 }}</span>
+            <button [disabled]="ocupado() || (pagDestino() + 1) * 10 >= totalDestino()" (click)="moverDestino(1)">Siguiente</button>
+          </div>
+          <p>Los cambios se guardan al marcar o desmarcar. Recarga la página para actualizar la navegación.</p>
+        } @else { <p>Selecciona un registro de la lista izquierda.</p> }
+      </section>
+    </div>
+  </div>

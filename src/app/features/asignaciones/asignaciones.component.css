@@ -1,0 +1,6 @@
+.columnas { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    section { min-width:0; } table { width:100%; } td, th { padding:10px; text-align:left; }
+    .seleccion { background:#e5f0ff; } .error { color:#b42318; }
+    .filtro { width:100%; box-sizing:border-box; margin-bottom:12px; padding:8px; }
+    .paginas { display:flex; gap:12px; align-items:center; margin-top:12px; }
+    @media(max-width:760px) { .columnas { grid-template-columns:1fr; } }

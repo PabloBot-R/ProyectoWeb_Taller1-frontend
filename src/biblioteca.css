@@ -1,0 +1,119 @@
+.biblio {
+  font: 15px/1.45 Arial, sans-serif;
+  color: #183047;
+  padding: 22px;
+  background: #f6f8fb;
+  min-height: 70vh;
+}
+.biblio h1,
+.biblio h2 {
+  color: #163d65;
+}
+.biblio label {
+  display: block;
+  margin: 8px 0;
+}
+.biblio input,
+.biblio select,
+.biblio textarea {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid #aab8c6;
+  border-radius: 5px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.biblio textarea {
+  width: 100%;
+  min-height: 80px;
+}
+.biblio button {
+  padding: 8px 12px;
+  margin: 4px;
+  border: 0;
+  border-radius: 5px;
+  background: #175b91;
+  color: white;
+  cursor: pointer;
+}
+.biblio button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.biblio .filtros,
+.biblio .acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.biblio .tabla {
+  overflow: auto;
+}
+.biblio table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  margin: 16px 0;
+}
+.biblio th,
+.biblio td {
+  padding: 9px;
+  text-align: left;
+  border-bottom: 1px solid #dae2eb;
+}
+.biblio th {
+  background: #e4edf5;
+}
+.biblio .dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.biblio .seleccion {
+  background: #dceeff;
+}
+.biblio .velo {
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 15px;
+}
+.biblio .dialogo {
+  background: white;
+  padding: 22px;
+  border-radius: 10px;
+  max-width: 800px;
+  width: 90%;
+  max-height: 85vh;
+  overflow: auto;
+}
+.biblio .error {
+  color: #9d2525;
+  white-space: pre-wrap;
+}
+.biblio .paginador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.biblio iframe {
+  width: 100%;
+  height: 70vh;
+  border: 1px solid #aaa;
+}
+.biblio fieldset {
+  margin: 10px 0;
+  border: 1px solid #b9c8d8;
+}
+@media (max-width: 850px) {
+  .biblio .dos {
+    grid-template-columns: 1fr;
+  }
+  .biblio {
+    padding: 12px;
+  }
+}

@@ -1,0 +1,50 @@
+<div class="overlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 class="titulo">
+      {{ tieneUsuario() ? 'Modificar Datos de Acceso' : 'Asignar Datos de Acceso' }}
+    </h3>
+
+    <p class="subtitulo">Persona: <strong>{{ nombrePersona() }}</strong></p>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      @if (!tieneUsuario()) {
+        <div class="campo">
+          <label for="login">Nombre de Usuario (Login)</label>
+          <input id="login" formControlName="login" maxlength="20" placeholder="Ej: mlopez">
+          @if (form.controls.login.touched && form.controls.login.invalid) {
+            <small class="err">El usuario es obligatorio</small>
+          }
+        </div>
+      }
+
+      <div class="campo">
+        <label for="passwd">Contraseña</label>
+        <input id="passwd" type="password" formControlName="passwd" placeholder="••••••">
+        @if (form.controls.passwd.touched && form.controls.passwd.invalid) {
+          <small class="err">Mínimo 3 caracteres</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="repetirPasswd">Repetir Contraseña</label>
+        <input id="repetirPasswd" type="password" formControlName="repetirPasswd" placeholder="••••••">
+        @if (form.controls.repetirPasswd.touched && form.controls.repetirPasswd.invalid) {
+          <small class="err">Debes repetir la contraseña</small>
+        }
+      </div>
+
+      @if (error()) {
+        <div class="error-caja">{{ error() }}</div>
+      }
+
+      <div class="botones">
+        <button type="button" class="btn-sec" (click)="cerrar.emit()" [disabled]="guardando()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-pri" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : 'Guardar Acceso' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

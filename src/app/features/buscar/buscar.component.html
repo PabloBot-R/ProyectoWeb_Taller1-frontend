@@ -1,0 +1,28 @@
+<div class="biblio">
+  <h1>Biblioteca digital</h1>
+  @if(seleccionado();as libro){
+    <button (click)="cerrar()">← Volver a resultados</button>
+    <h2>{{libro['titulo']}}</h2><p>{{libro['autores']}} · {{libro['editorial']}}</p>
+    <p>{{libro['resumen']}}</p>
+    <p><a [href]="enlace" target="_blank" rel="noopener">Abrir PDF en otra pestaña</a></p>
+    @if(error()){<p class="error">{{error()}}</p>}
+    @if(visor();as url){<iframe [src]="url" title="Documento PDF" class="visor-pdf"></iframe>} @else {<p>{{error()?'No se pudo cargar el documento.':'Cargando documento…'}}</p>}
+  }@else{
+    <p>Consulta los textos digitales disponibles de la biblioteca. Todos los filtros son opcionales.</p>
+    <div class="filtros">
+      <label>Título <input [(ngModel)]="titulo" (keyup.enter)="buscar()" placeholder="Título"></label>
+      <label>Autor <input [(ngModel)]="autor" (keyup.enter)="buscar()" placeholder="Nombre o apellido"></label>
+      <label>Área <select [(ngModel)]="coda"><option [ngValue]="0">Todas</option>@for(a of areas();track a['coda']){<option [ngValue]="a['coda']">{{a['nombre']}}</option>}</select></label>
+      <label>Editorial <select [(ngModel)]="code"><option [ngValue]="0">Todas</option>@for(e of editoriales();track e['code']){<option [ngValue]="e['code']">{{e['nombre']}}</option>}</select></label>
+      <label>Tipo <select [(ngModel)]="codtipo"><option [ngValue]="0">Todos</option>@for(t of tipos();track t['codtipo']){<option [ngValue]="t['codtipo']">{{t['nombre']}}</option>}</select></label>
+      <button (click)="buscar()">Buscar</button><button (click)="limpiar()">Limpiar</button>
+    </div>
+    @if(error()){<p class="error" role="alert">{{error()}}</p>}
+    <h2>Resultados ({{total()}})</h2>
+    <div class="tabla"><table><thead><tr><th>#</th><th>Ejemplares digitales encontrados</th><th>Documento</th></tr></thead><tbody>
+      @for(f of filas();track f['codt']+':'+f['codtipo'];let i=$index){<tr><td>{{pagina*15+i+1}}</td><td><button class="titulo-libro" (click)="ver(f)">{{f['titulo']}}</button><p>{{f['autores']||'Sin autor'}} · {{f['editorial']}} · {{f['fechapub']||'Sin fecha'}} · {{f['area']}} · {{f['tipo']}}</p></td><td><button (click)="ver(f)">Ver PDF</button></td></tr>}
+      @empty{<tr><td colspan="3">No se encontraron documentos digitales.</td></tr>}
+    </tbody></table></div>
+    <div class="paginador"><button [disabled]="pagina===0" (click)="pagina=pagina-1;cargar()">Anterior</button><span>Página {{pagina+1}} de {{paginas()||1}}</span><button [disabled]="pagina+1>=paginas()" (click)="pagina=pagina+1;cargar()">Siguiente</button></div>
+  }
+</div>

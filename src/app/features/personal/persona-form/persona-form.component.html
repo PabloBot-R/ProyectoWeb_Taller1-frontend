@@ -1,0 +1,102 @@
+<div class="overlay">
+    <div class="modal" role="dialog" aria-modal="true">
+        <h3 class="titulo">
+            {{ codper() === null ? 'Adicionar Nuevo Personal' : 'Modificar Datos de Personas' }}
+        </h3>
+
+        @if (cargando()) {
+            <p class="cargando">Cargando datos...</p>
+        } @else if (cargaFallida()) {
+            <div class="error-caja">{{ error() }}</div>
+            <div class="botones">
+                <button type="button" class="btn-sec" (click)="cerrar.emit()">Cerrar</button>
+            </div>
+        } @else {
+            <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+
+                <div class="grid">
+                    <div class="campo">
+                        <label for="cedula">Cédula (opcional)</label>
+                        <input id="cedula" formControlName="cedula" inputmode="numeric" maxlength="9">
+                        @if (form.controls.cedula.touched && form.controls.cedula.invalid) {
+                            <small class="err">Solo números (máximo 9 dígitos)</small>
+                        }
+                    </div>
+
+                    <div class="campo">
+                        <label for="nombre">Nombre</label>
+                        <input id="nombre" formControlName="nombre" maxlength="60">
+                        @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+                            <small class="err">El nombre es obligatorio</small>
+                        }
+                    </div>
+
+                    <div class="campo">
+                        <label for="ap">Ap. Paterno</label>
+                        <input id="ap" formControlName="ap" maxlength="40">
+                    </div>
+
+                    <div class="campo">
+                        <label for="am">Ap. Materno</label>
+                        <input id="am" formControlName="am" maxlength="40">
+                    </div>
+
+                    <div class="campo">
+                        <label>Género</label>
+                        <div class="radios">
+                            <label><input type="radio" formControlName="genero" value="M"> Masculino</label>
+                            <label><input type="radio" formControlName="genero" value="F"> Femenino</label>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="tipoper">Tipo Personal</label>
+                        <select id="tipoper" formControlName="tipoper">
+                            <option value="A">Administrativo</option>
+                            <option value="P">Público</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label>Foto</label>
+                    <div class="foto-fila">
+                        <img class="vista" [src]="vistaPrevia()" alt="Foto">
+                        <div class="foto-controles">
+                            <input type="text" readonly [value]="nombreArchivo()" placeholder="Foto por defecto">
+                            <button type="button" class="btn-sec" (click)="archivoInput.click()">Browse...</button>
+                            <input #archivoInput type="file" accept="image/*" hidden (change)="onArchivo($event)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <div class="tel-cab">
+                        <label>Número Telefónico</label>
+                        <button type="button" class="btn-mas" (click)="agregarTelefono()" title="Agregar otro teléfono">＋</button>
+                    </div>
+                    @for (t of telefonos.controls; track t; let i = $index) {
+                        <div class="tel-fila">
+                            <input [formControl]="t" maxlength="20" inputmode="tel" placeholder="Ej: 70012345">
+                            <button type="button" class="btn-x" (click)="quitarTelefono(i)" title="Quitar">✕</button>
+                        </div>
+                        @if (t.touched && t.invalid) {
+                            <small class="err">Teléfono inválido (solo números, + y -)</small>
+                        }
+                    }
+                </div>
+
+                @if (error()) {
+                    <div class="error-caja">{{ error() }}</div>
+                }
+
+                <div class="botones">
+                    <button type="button" class="btn-sec" (click)="cerrar.emit()" [disabled]="guardando()">Cancelar</button>
+                    <button type="submit" class="btn-pri" [disabled]="guardando()">
+                        {{ guardando() ? 'Guardando...' : (codper() === null ? 'Guardar' : 'Modificar') }}
+                    </button>
+                </div>
+            </form>
+        }
+    </div>
+</div>

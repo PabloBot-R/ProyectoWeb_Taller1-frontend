@@ -1,0 +1,202 @@
+<div class="biblio">
+    <h1>Gestión de Textos</h1>
+
+    @if (aviso()) {
+      <p [class.error]="esError()">{{ aviso() }}</p>
+    }
+
+    <div class="filtros">
+      <input
+        type="text"
+        [(ngModel)]="texto"
+        placeholder="Título, ISBN o Autor (ENTER)"
+        (keyup.enter)="pagina.set(0); cargar()"
+      />
+      <select [(ngModel)]="filtroArea" (change)="pagina.set(0); cargar()">
+        <option [ngValue]="0">Todas las áreas</option>
+        @for (a of areas(); track a['coda']) {
+          <option [ngValue]="a['coda']">{{ a['nombre'] }}</option>
+        }
+      </select>
+      <label><input type="radio" name="estTxt" [checked]="estado() === 1" (change)="cambiarEstado(1)" /> Activos</label>
+      <label><input type="radio" name="estTxt" [checked]="estado() === 0" (change)="cambiarEstado(0)" /> Bajas</label>
+      <label><input type="radio" name="estTxt" [checked]="estado() === -1" (change)="cambiarEstado(-1)" /> Todos</label>
+      <button type="button" (click)="abrirNuevo()">+ Nuevo Texto</button>
+    </div>
+
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th>Cód.</th>
+            <th>Título</th>
+            <th>Autores</th>
+            <th>Área / Editorial</th>
+            <th>Ejemplares</th>
+            <th>Digital</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of filas(); track t['codt']) {
+            <tr>
+              <td>{{ t['codt'] }}</td>
+              <td>
+                <strong>{{ t['titulo'] }}</strong>
+                @if (t['isbn']) { <br /><small>ISBN: {{ t['isbn'] }}</small> }
+              </td>
+              <td>{{ t['autores'] }}</td>
+              <td>{{ t['area'] }}<br /><small>{{ t['editorial'] }}</small></td>
+              <td>{{ t['disponibles'] }} / {{ t['total_ejemplares'] }} disp.</td>
+              <td>
+                @if (t['docum']) {
+                  <button type="button" (click)="abrirPdf(t['docum'], t['titulo'])">📄 Ver PDF</button>
+                } @else {
+                  <span>—</span>
+                }
+              </td>
+              <td>
+                <button type="button" [disabled]="t['estado'] !== 1" (click)="abrirEditar(t)" title="Modificar">✏️</button>
+                <button type="button" [disabled]="t['estado'] !== 1" (click)="darBaja(t)" title="Baja">🗑️</button>
+                <button type="button" [disabled]="t['estado'] !== 0" (click)="habilitar(t)" title="Habilitar">♻️</button>
+                <button type="button" (click)="imprimir(t)" title="Ver / Imprimir">🖨️</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7">No hay registros</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginador">
+      <span>Total: {{ totalElementos() }}</span>
+      @if (totalPaginas() > 1) {
+        <button type="button" [disabled]="pagina() === 0" (click)="irPagina(pagina() - 1)">Anterior</button>
+        <span>Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+        <button type="button" [disabled]="pagina() + 1 >= totalPaginas()" (click)="irPagina(pagina() + 1)">Siguiente</button>
+      }
+    </div>
+
+    @if (modalAbierto()) {
+      <div class="velo">
+        <section class="dialogo" role="dialog" aria-modal="true">
+          <h2>{{ editandoId() === null ? 'Nuevo Texto' : 'Modificar Texto' }}</h2>
+
+          <div class="dos">
+            <div>
+              <label>
+                Título *:
+                <input type="text" maxlength="150" [(ngModel)]="form.titulo" />
+              </label>
+              <label>
+                ISBN:
+                <input type="text" maxlength="20" [(ngModel)]="form.isbn" />
+              </label>
+              <label>
+                Edición:
+                <input type="number" min="1" [(ngModel)]="form.edicion" />
+              </label>
+              <label>
+                Fecha de publicación:
+                <input type="date" [(ngModel)]="form.fechapub" />
+              </label>
+              <label>
+                Área *:
+                <select [(ngModel)]="form.coda">
+                  <option [ngValue]="null">-- Seleccione área --</option>
+                  @for (a of areas(); track a['coda']) {
+                    <option [ngValue]="a['coda']">{{ a['nombre'] }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                Editorial *:
+                <select [(ngModel)]="form.code">
+                  <option [ngValue]="null">-- Seleccione editorial --</option>
+                  @for (e of editoriales(); track e['code']) {
+                    <option [ngValue]="e['code']">{{ e['nombre'] }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+
+            <div>
+              <fieldset>
+                <legend>Tipos de texto *</legend>
+                @for (tp of tiposFormulario(); track tp['codtipo']) {
+                  <label>
+                    <input
+                      type="checkbox"
+                      [checked]="tiposSeleccionados().includes(tp['codtipo'])"
+                      (change)="toggleTipo(tp['codtipo'])"
+                    />
+                    {{ tp['nombre'] }} {{ tp['sw'] === 1 ? '(Digital / PDF)' : '' }}
+                  </label>
+                }
+              </fieldset>
+
+              <fieldset>
+                <legend>Autores *</legend>
+                <div class="lista-autores">
+                  @for (au of autores(); track au['coda']) {
+                    <label>
+                      <input
+                        type="checkbox"
+                        [checked]="autoresSeleccionados().includes(au['coda'])"
+                        (change)="toggleAutor(au['coda'])"
+                      />
+                      {{ au['nombre'] }}
+                    </label>
+                  }
+                </div>
+              </fieldset>
+
+              @for (tp of tiposDigitalesSeleccionados(); track tp['codtipo']) {
+                <label>
+                  PDF para {{ tp['nombre'] }} (máx. 20 MB):
+                  <input type="file" accept=".pdf,application/pdf"
+                    (change)="elegirPdf(tp['codtipo'], $event)" />
+                  @if (documentosActuales.get(tp['codtipo']); as documento) {
+                    <small>Actual: {{ documento }}</small>
+                  }
+                </label>
+              }
+            </div>
+          </div>
+
+          <label>
+            Resumen:
+            <textarea maxlength="1000" [(ngModel)]="form.resumen"></textarea>
+          </label>
+
+          @if (errorModal()) {
+            <p class="error">{{ errorModal() }}</p>
+          }
+
+          <div class="acciones">
+            <button type="button" (click)="modalAbierto.set(false)" [disabled]="guardando()">Cancelar</button>
+            <button type="button" (click)="guardar()" [disabled]="guardando()">
+              {{ guardando() ? 'Guardando...' : 'Guardar' }}
+            </button>
+          </div>
+        </section>
+      </div>
+    }
+
+    @if (visorAbierto()) {
+      <div class="velo">
+        <section class="dialogo" role="dialog" aria-modal="true">
+          <h2>{{ visorTitulo() }}</h2>
+          @if (visorUrl()) {
+            <iframe [src]="visorUrl()"></iframe>
+          } @else {
+            <p>Cargando documento PDF...</p>
+          }
+          <div class="acciones">
+            <button type="button" (click)="cerrarVisor()">Cerrar</button>
+          </div>
+        </section>
+      </div>
+    }
+  </div>
